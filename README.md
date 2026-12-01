@@ -19,6 +19,21 @@ Aplikacja: <http://localhost:4200>, brama API: <http://localhost:8080> (Swagger 
 
 Przydatne zmienne (plik `.env` obok `docker-compose.yml`): `TAG` (tag obrazów, domyślnie `latest`), `REGISTRY`, `JAVA_TOOL_OPTIONS` (pamięć JVM serwisów, domyślnie `-Xmx256m`), `JWT_ENFORCE` (`true` włącza wymuszanie JWT w bramie).
 
+#### Klucze dostawców (opcjonalne)
+
+Bez kluczy działają symulatory (`sandbox`). Dostawca włącza się sam, gdy w `.env` jest jego klucz; kluczy nie wpisuj do repozytorium ani do `docker-compose.yml`. Po zmianie `.env`: `docker compose up -d`.
+
+| Funkcja | Zmienne w `.env` | Uwagi |
+|---|---|---|
+| Logowanie Google | `GOOGLE_CLIENT_ID` | Client ID „Web” z Google Cloud Console; adres aplikacji w *Authorized JavaScript origins* |
+| E-mail (reset hasła) | `RESEND_API_KEY`, `MAIL_FROM` | `MAIL_FROM` z domeny zweryfikowanej w Resend, np. `Rynek <no-reply@twojadomena.pl>` |
+| SMS (kod telefonu) | `SMSAPI_TOKEN`, `SMSAPI_SENDER`, `SMSAPI_TEST` | `SMSAPI_TEST=true`: SMSAPI tylko waliduje wiadomość, niczego nie wysyła |
+| Płatności | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | `sk_test_...` to tryb testowy. Webhook w panelu Stripe: `<adres API>/api/v1/payments/webhooks/stripe`, zdarzenia `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `.expired` |
+| Dostawa | `INPOST_API_TOKEN`, `INPOST_ORGANIZATION_ID`, `INPOST_WEBHOOK_TOKEN` | Webhook w panelu InPost: `<adres API>/api/v1/shipping/webhooks/inpost?token=<INPOST_WEBHOOK_TOKEN>`; adresy API: `INPOST_API_URL`, `INPOST_POINTS_URL` |
+| TikTok | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | `redirect_uri` w konsoli TikToka: `<TIKTOK_PUBLIC_URL>/api/v1/tiktok/callback` |
+
+Symulator płatności i dostawy (strony „Zapłać” i „Przesuń status”) wyłącza się razem z włączeniem prawdziwego dostawcy.
+
 ### C. Jeden kontener all-in-one (demo)
 
 Cała platforma w jednym obrazie: PostgreSQL, Redis, SeaweedFS, OpenSearch, brama, 16 serwisów i frontend pod `supervisord`.

@@ -9,11 +9,20 @@ RUN npm run build
 
 FROM nginx:1.27-alpine
 ENV GATEWAY_URL=http://api-gateway:8080
+# Pusty: logowanie Google działa na symulatorze identity-service. Ustawiony: prawdziwy przycisk Google.
+ENV GOOGLE_CLIENT_ID=
 # Obraz nginx podstawia zmienne środowiskowe do plików z /etc/nginx/templates (envsubst).
 COPY <<'CONF' /etc/nginx/templates/default.conf.template
 server {
     listen 80;
     root /usr/share/nginx/html;
+
+    # Ustawienia czytane przez frontend w czasie działania (RuntimeConfig), bez przebudowy obrazu.
+    location = /config.json {
+        default_type application/json;
+        add_header Cache-Control "no-store";
+        return 200 '{"googleClientId":"${GOOGLE_CLIENT_ID}"}';
+    }
 
     location /api/ {
         proxy_pass ${GATEWAY_URL};

@@ -113,6 +113,8 @@ services:
     ports: ["4200:80"]
     environment:
       GATEWAY_URL: http://api-gateway:8080
+      # Logowanie Google: Client ID z Google Cloud Console (pusty: symulator). Frontend czyta go z /config.json.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
 
   # ---------- serwisy ----------
   identity-service:
@@ -124,6 +126,13 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/identity
       DB_USER: identity
       DB_PASSWORD: identity
+      # Klucze dostawców (puste: symulator). Każdy włącza się sam, gdy ma klucz; wartości w .env, nigdy w repozytorium.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SMSAPI_TOKEN: ${SMSAPI_TOKEN:-}
+      SMSAPI_SENDER: ${SMSAPI_SENDER:-}
+      SMSAPI_TEST: ${SMSAPI_TEST:-false}
 
   channel-service:
     <<: *java
@@ -168,6 +177,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/tiktok
       DB_USER: tiktok
       DB_PASSWORD: tiktok
+      TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
 
   feed-service:
     <<: *java
@@ -242,6 +253,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/payments
       DB_USER: payments
       DB_PASSWORD: payments
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
 
   booking-service:
     <<: *java
@@ -262,6 +275,11 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/shipping
       DB_USER: shipping
       DB_PASSWORD: shipping
+      INPOST_API_TOKEN: ${INPOST_API_TOKEN:-}
+      INPOST_ORGANIZATION_ID: ${INPOST_ORGANIZATION_ID:-}
+      INPOST_WEBHOOK_TOKEN: ${INPOST_WEBHOOK_TOKEN:-}
+      INPOST_API_URL: ${INPOST_API_URL:-https://sandbox-api-shipx-pl.easypack24.net}
+      INPOST_POINTS_URL: ${INPOST_POINTS_URL:-https://sandbox-api-gateway-pl.easypack24.net}
 
   notification-service:
     <<: *java
